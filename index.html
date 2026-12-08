@@ -30,19 +30,19 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 </head>
 <body>
 <style>
-.app{display:grid;grid-template-columns:minmax(0,1fr) clamp(160px,22vw,270px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "board tray";height:100vh;height:100dvh;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-.side{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--panel);border-radius:18px;padding:8px 10px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.app{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(84px,15vh,130px);grid-template-areas:"side board" "side tray";height:100vh;height:100dvh;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.side{grid-area:side;width:84px;display:flex;flex-direction:column;align-items:stretch;gap:6px;background:var(--panel);border-radius:16px;padding:6px;box-shadow:0 3px 0 rgba(0,0,0,.08);overflow-y:auto;touch-action:pan-y}
 .side h1{display:none}
-.thumb{width:96px;flex:none;aspect-ratio:4/3;border-radius:10px;background:#fff center/cover;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.btn{min-height:48px;border-radius:16px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.12);padding:6px 14px;font-size:18px;color:#4a2e12}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.thumb{width:100%;flex:none;aspect-ratio:3/2;border-radius:8px;background:#fff center/cover;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.btn{min-height:44px;border-radius:12px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.12);padding:4px 6px;font-size:16px;color:#4a2e12}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
 .btn.main{background:var(--sky);color:#fff}
-.lv{display:flex;gap:6px}
-.lv .btn{font-size:20px;min-width:58px;padding:2px 10px;line-height:1.1}.lv .btn small{display:block;font-size:11px;opacity:.7}
+.lv{display:flex;flex-direction:column;gap:5px}
+.lv .btn{font-size:19px}
 .lv .btn.on{background:var(--coral);color:#fff}
-.pg{flex:1 1 110px;min-width:110px}
-.prog{text-align:center;font-size:18px}
-.bar{height:12px;border-radius:6px;background:rgba(0,0,0,.1);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+#hintBtn[aria-pressed=true]{background:#ffe08a}
+.prog{text-align:center;font-size:15px}
+.bar{height:8px;border-radius:4px;background:rgba(0,0,0,.1);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
 .boardWrap{grid-area:board;display:grid;place-items:center;position:relative}
 .board{position:relative;background:var(--board);border-radius:6px;box-shadow:0 0 0 6px #fff,0 8px 24px rgba(0,0,0,.18)}
 .ghost{position:absolute;inset:0;width:100%;height:100%;opacity:.2;border-radius:6px;transition:opacity .8s;pointer-events:none}
@@ -50,28 +50,29 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .lines,.lines.off{opacity:1}.lines.done{opacity:0}
 .layer{position:absolute;inset:0}
 .layer canvas{position:absolute;pointer-events:none}
-.tray{grid-area:tray;background:var(--panel);border-radius:22px;padding:10px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:0 4px 0 rgba(0,0,0,.08)}
-.tray .grid{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:4px}
-.tp{display:grid;place-items:center;touch-action:pan-y;cursor:grab}
+.tray{grid-area:tray;background:var(--panel);border-radius:16px;padding:6px 10px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.tray .grid{display:flex;align-items:center;height:100%;width:max-content}
+.tp{display:grid;place-items:center;flex:none;touch-action:pan-x;cursor:grab}
 .tp canvas{display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .tp.shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #drag{position:fixed;inset:0;pointer-events:none;z-index:20}
 #drag canvas{position:absolute;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 @media (orientation:portrait){
- .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) 27vh;grid-template-areas:"top" "board" "tray"}
+ .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) clamp(90px,14vh,140px);grid-template-areas:"side" "board" "tray"}
+ .side{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side>*{flex:1 1 70px}.thumb{flex:0 0 84px}.lv{flex-direction:row;flex:3 1 260px}.lv .btn{flex:1}
 }
 </style>
 <div class="app">
  <aside class="side">
   <h1>우리 아이 퍼즐</h1>
   <div class="thumb" id="thumb" role="img" aria-label="완성 그림"></div>
-  <button class="btn main" id="pickBtn">그림 바꾸기</button>
+  <button class="btn main" id="pickBtn">그림</button>
   <div class="lv" id="lv"></div>
   <div class="pg"><div class="prog" id="prog">0 / 9</div><div class="bar"><i id="barI"></i></div></div>
-  <button class="btn" id="hintBtn">흐린 그림 끄기</button>
-  <button class="btn" id="againBtn">처음부터</button>
-  <button class="btn main" id="fsBtn" hidden>전체 화면</button>
+  <button class="btn" id="hintBtn" aria-pressed="true">흐림</button>
+  <button class="btn" id="againBtn">다시</button>
+  <button class="btn main" id="fsBtn" hidden>크게</button>
  </aside>
  <main class="boardWrap" id="boardWrap">
   <div class="board" id="board"><img class="ghost" id="ghost" alt=""><canvas class="ghost lines" id="lines"></canvas><div class="layer" id="layer"></div></div>
@@ -86,7 +87,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .sheet .box{background:var(--panel);border-radius:24px;padding:18px;width:min(92vw,760px);max-height:86vh;overflow:auto}
 .sheet h2{margin:0 0 12px;font-weight:400;font-size:26px;display:flex;justify-content:space-between;align-items:center}
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.pic{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#fff center/cover;border:4px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.12);padding:0}
+.pic{position:relative;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:#fff center/cover;border:4px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.12);padding:0}
 .pic.on{border-color:var(--coral)}
 .pic.add{display:grid;place-items:center;background:var(--sky);color:#fff;font-size:20px;text-align:center;cursor:pointer}
 .pic.add input{position:absolute;opacity:0;width:1px;height:1px}
@@ -104,7 +105,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 <div class="sheet" id="sheet"><div class="box">
  <h2>어떤 그림으로 할까?<button class="btn" id="closeSheet">닫기</button></h2>
  <div class="pics" id="pics"></div>
- <p class="note">내 사진은 이 아이패드의 이 브라우저에만 저장돼요. 사진은 가로 4:3 비율로 가운데를 잘라서 써요.</p>
+ <p class="note">내 사진은 이 아이패드의 이 브라우저에만 저장돼요. 사진은 가로 3:2 비율로 가운데를 잘라서 써요.</p>
 </div></div>
 <canvas id="fx"></canvas>
 <div class="win" id="win"><div class="card"><b>완성!</b>참 잘했어요
@@ -147,8 +148,8 @@ ${flower(130,400,'#ff7eb6')}${flower(300,440,'#ffffff')}${flower(470,390,'#b388f
 <circle cx="-28" cy="-25" r="11" fill="#222"/><circle cx="26" cy="-28" r="11" fill="#222"/><circle cx="-30" cy="22" r="11" fill="#222"/><circle cx="30" cy="25" r="11" fill="#222"/><circle cx="-70" cy="-8" r="6" fill="#fff"/></g>
 <g transform="translate(520 170) rotate(-12)"><ellipse cx="-38" cy="-22" rx="40" ry="30" fill="#b388ff"/><ellipse cx="38" cy="-22" rx="40" ry="30" fill="#b388ff"/><ellipse cx="-28" cy="24" rx="26" ry="20" fill="#ffd23f"/><ellipse cx="28" cy="24" rx="26" ry="20" fill="#ffd23f"/><rect x="-6" y="-40" width="12" height="80" rx="6" fill="#4a2e12"/></g>`
 ].map((b,i)=>({id:'b'+i,url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="1200" height="900">${b}</svg>`)}));
-const LEVELS=[[9,3,3],[25,5,5],[50,10,5],[100,10,10]];
-const SW=1200,SH=900;
+const LEVELS=[[9,3,3],[18,6,3],[27,9,3],[36,6,6],[45,9,5]];
+const SW=1200,SH=800,AR=SW/SH;
 let st={level:0,pic:'b0',hint:true};try{Object.assign(st,JSON.parse(localStorage.getItem('kidpuzzle')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('kidpuzzle',JSON.stringify(st))}catch(e){}};
 let customs=[],src=null,game=null,geo=null,drag=null;
@@ -182,12 +183,12 @@ function drawPiece(i){const {C,R,H,V}=game,{pw,ph,pad,W,Hh}=geo,r=Math.floor(i/C
  const x=cv.getContext('2d');x.scale(dpr,dpr);x.translate(pad,pad);path(x,i);
  x.save();x.clip();x.drawImage(src,-c*pw,-r*ph,W,Hh);x.restore();x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.8)';x.stroke();x.lineWidth=.8;x.strokeStyle='rgba(0,0,0,.35)';x.stroke();return cv}
 function placeOnBoard(cv,i){const {pw,ph,pad}=geo;cv.style.left=(i%game.C*pw-pad)+'px';cv.style.top=(Math.floor(i/game.C)*ph-pad)+'px';$('#layer').appendChild(cv)}
-function build(){if(!src||!game)return;cancelDrag();const wrap=$('#boardWrap'),W=Math.floor(Math.min(wrap.clientWidth-20,(wrap.clientHeight-20)*4/3)),Hh=W*3/4,pw=W/game.C,ph=Hh/game.R;
+function build(){if(!src||!game)return;cancelDrag();const wrap=$('#boardWrap'),W=Math.floor(Math.min(wrap.clientWidth-16,(wrap.clientHeight-16)*AR)),Hh=W/AR,pw=W/game.C,ph=Hh/game.R;
  geo={W,Hh,pw,ph,pad:.26*Math.max(pw,ph)};const b=$('#board');b.style.width=W+'px';b.style.height=Hh+'px';$('#layer').innerHTML='';drawLines();
- const tray=$('#tray'),cols=game.n<=9?1:game.n<=25?2:3,cell=(tray.clientWidth-24)/cols-4,k=Math.min(1,cell/(pw+2*geo.pad));
+ const k=Math.min(1,($('#tray').clientHeight-14)/(ph+2*geo.pad)),cell=(pw+2*geo.pad)*k;
  $('#grid').innerHTML='';
  for(const i of game.order){const cv=drawPiece(i);if(game.placed.has(i)){placeOnBoard(cv,i);continue}
-  const d=document.createElement('div');d.className='tp';d.dataset.i=i;d.style.width=cell+'px';cv.style.width=(pw+2*geo.pad)*k+'px';cv.style.height=(ph+2*geo.pad)*k+'px';d.appendChild(cv);$('#grid').appendChild(d)}
+  const d=document.createElement('div');d.className='tp';d.dataset.i=i;d.style.width=cell+'px';d.style.margin=`0 ${-geo.pad*k*.45}px`;cv.style.width=(pw+2*geo.pad)*k+'px';cv.style.height=(ph+2*geo.pad)*k+'px';d.appendChild(cv);$('#grid').appendChild(d)}
  progress()}
 function progress(){const p=game.placed.size;$('#prog').textContent=`${p} / ${game.n}`;$('#barI').style.width=p/game.n*100+'%';$('#ghost').classList.toggle('done',p===game.n);$('#lines').classList.toggle('done',p===game.n)}
 
@@ -199,14 +200,14 @@ function startDrag(e){const tp=e.target.closest('.tp');if(!tp||drag||e.button>0)
  e.preventDefault()}
 function lift(e){const d=drag;d.live=true;if(d.touch)d.oy+=Math.min(70,(geo.ph+2*geo.pad)*.45);d.cv.style.width=geo.pw+2*geo.pad+'px';d.cv.style.height=geo.ph+2*geo.pad+'px';$('#drag').appendChild(d.cv);d.tp.style.display='none';tone(440,.06,.08)}
 function moveDrag(e){const d=drag;if(!d||e.pointerId!==d.id)return;
- if(!d.live){const dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)*1.4){drag=null;return}if(Math.hypot(dx,dy)<6)return}
+ if(!d.live){const dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.4){drag=null;return}if(Math.hypot(dx,dy)<6)return}
  if(!d.cv.parentElement||d.cv.parentElement.id!=='drag')lift(e);
  d.cv.style.left=e.clientX-d.ox+'px';d.cv.style.top=e.clientY-d.oy+'px';e.preventDefault()}
 function endDrag(e){const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;if(d.cv.parentElement?.id!=='drag')return;
  const br=$('#board').getBoundingClientRect(),{pw,ph,pad}=geo,c=d.i%game.C,r=Math.floor(d.i/game.C),tx=br.left+c*pw-pad,ty=br.top+r*ph-pad,
  x=parseFloat(d.cv.style.left),y=parseFloat(d.cv.style.top),tol=Math.max(26,Math.min(pw,ph)*(game.n<=9?.6:.45));
  if(Math.hypot(x-tx,y-ty)<tol){game.placed.add(d.i);d.tp.remove();placeOnBoard(d.cv,d.i);sSnap();progress();if(game.placed.size===game.n)setTimeout(win,350)}
- else{d.cv.style.left=d.cv.style.top='';[d.cv.style.width,d.cv.style.height]=d.k;d.tp.appendChild(d.cv);d.tp.style.display='';d.tp.classList.remove('shake');void d.tp.offsetWidth;d.tp.classList.add('shake');d.tp.scrollIntoView({block:'nearest',behavior:'smooth'});sNo()}}
+ else{d.cv.style.left=d.cv.style.top='';[d.cv.style.width,d.cv.style.height]=d.k;d.tp.appendChild(d.cv);d.tp.style.display='';d.tp.classList.remove('shake');void d.tp.offsetWidth;d.tp.classList.add('shake');d.tp.scrollIntoView({inline:'nearest',block:'nearest',behavior:'smooth'});sNo()}}
 function cancelDrag(){if(drag){const d=drag;drag=null;d.cv.style.left=d.cv.style.top='';[d.cv.style.width,d.cv.style.height]=d.k;d.tp.appendChild(d.cv);d.tp.style.display=''}}
 $('#grid').addEventListener('pointerdown',startDrag);
 window.addEventListener('pointermove',moveDrag,{passive:false});window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id&&drag.live)endDrag(e);else drag=null});
@@ -238,9 +239,9 @@ $('#closeSheet').onclick=()=>$('#sheet').classList.remove('show');
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.classList.remove('show')});
 
 // --- controls
-function renderLv(){$('#lv').innerHTML=LEVELS.map(([n],i)=>`<button class="btn${i===st.level?' on':''}" data-l="${i}">${n}<small>${['쉬워요','보통','어려워요','최고 도전'][i]}</small></button>`).join('')}
+function renderLv(){$('#lv').innerHTML=LEVELS.map(([n],i)=>`<button class="btn${i===st.level?' on':''}" data-l="${i}">${n}</button>`).join('')}
 $('#lv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;st.level=+b.dataset.l;save();renderLv();newGame()});
-const hint=()=>{$('#ghost').classList.toggle('off',!st.hint);$('#hintBtn').textContent=st.hint?'흐린 그림 끄기':'흐린 그림 켜기'};
+const hint=()=>{$('#ghost').classList.toggle('off',!st.hint);$('#hintBtn').setAttribute('aria-pressed',st.hint)};
 $('#hintBtn').onclick=()=>{st.hint=!st.hint;save();hint()};
 $('#againBtn').onclick=newGame;
 // full screen: iPad Safari and Android Chrome support it; iPhone and the installed app don't need it
@@ -248,7 +249,7 @@ const de=document.documentElement,fsOn=()=>document.fullscreenElement||document.
  standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if((de.requestFullscreen||de.webkitRequestFullscreen)&&!standalone){const b=$('#fsBtn');b.hidden=false;
  b.onclick=()=>{try{const p=fsOn()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
- const upd=()=>b.textContent=fsOn()?'작게 보기':'전체 화면';document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}$('#winAgain').onclick=newGame;
+ const upd=()=>b.textContent=fsOn()?'작게':'크게';document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}$('#winAgain').onclick=newGame;
 $('#winNext').onclick=()=>{const a=pics(),i=a.findIndex(p=>p.id===st.pic);usePic(a[(i+1)%a.length].id)};
 let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(build,150)}).observe($('#boardWrap'));
 
