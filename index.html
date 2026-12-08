@@ -29,26 +29,27 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 </head>
 <body>
 <style>
-.app{display:grid;grid-template-columns:clamp(150px,18vw,230px) minmax(0,1fr) clamp(170px,25vw,310px);height:100vh;height:100dvh;gap:12px;padding:12px}
-.side{display:flex;flex-direction:column;gap:12px;background:var(--panel);border-radius:22px;padding:12px;box-shadow:0 4px 0 rgba(0,0,0,.08);overflow:auto}
-.side h1{margin:0;font-size:22px;font-weight:400;text-align:center}
-.thumb{width:100%;aspect-ratio:4/3;border-radius:14px;background:#fff center/cover;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.15)}
-.btn{min-height:48px;border-radius:16px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.12);padding:6px 10px;font-size:18px;color:#4a2e12}
+.app{display:grid;grid-template-columns:minmax(0,1fr) clamp(160px,22vw,270px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "board tray";height:100vh;height:100dvh;gap:10px;padding:10px}
+.side{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--panel);border-radius:18px;padding:8px 10px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.side h1{display:none}
+.thumb{width:96px;flex:none;aspect-ratio:4/3;border-radius:10px;background:#fff center/cover;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.btn{min-height:48px;border-radius:16px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.12);padding:6px 14px;font-size:18px;color:#4a2e12}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
 .btn.main{background:var(--sky);color:#fff}
-.lv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.lv .btn{font-size:22px}.lv .btn small{display:block;font-size:12px;opacity:.7}
+.lv{display:flex;gap:6px}
+.lv .btn{font-size:20px;min-width:58px;padding:2px 10px;line-height:1.1}.lv .btn small{display:block;font-size:11px;opacity:.7}
 .lv .btn.on{background:var(--coral);color:#fff}
-.prog{text-align:center;font-size:20px}
-.bar{height:14px;border-radius:7px;background:rgba(0,0,0,.1);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
-.boardWrap{display:grid;place-items:center;position:relative}
+.pg{flex:1 1 110px;min-width:110px}
+.prog{text-align:center;font-size:18px}
+.bar{height:12px;border-radius:6px;background:rgba(0,0,0,.1);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+.boardWrap{grid-area:board;display:grid;place-items:center;position:relative}
 .board{position:relative;background:var(--board);border-radius:6px;box-shadow:0 0 0 6px #fff,0 8px 24px rgba(0,0,0,.18)}
 .ghost{position:absolute;inset:0;width:100%;height:100%;opacity:.2;border-radius:6px;transition:opacity .8s;pointer-events:none}
 .ghost.off{opacity:0}.ghost.done{opacity:1}
 .lines,.lines.off{opacity:1}.lines.done{opacity:0}
 .layer{position:absolute;inset:0}
 .layer canvas{position:absolute;pointer-events:none}
-.tray{background:var(--panel);border-radius:22px;padding:10px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.tray{grid-area:tray;background:var(--panel);border-radius:22px;padding:10px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:0 4px 0 rgba(0,0,0,.08)}
 .tray .grid{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:4px}
 .tp{display:grid;place-items:center;touch-action:pan-y;cursor:grab}
 .tp canvas{display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
@@ -57,9 +58,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 #drag{position:fixed;inset:0;pointer-events:none;z-index:20}
 #drag canvas{position:absolute;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 @media (orientation:portrait){
- .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) 27vh}
- .side{flex-direction:row;flex-wrap:wrap;align-items:center}
- .side h1{display:none}.thumb{width:130px}.side>*{flex:1 1 140px}
+ .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) 27vh;grid-template-areas:"top" "board" "tray"}
 }
 </style>
 <div class="app">
@@ -68,7 +67,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
   <div class="thumb" id="thumb" role="img" aria-label="완성 그림"></div>
   <button class="btn main" id="pickBtn">그림 바꾸기</button>
   <div class="lv" id="lv"></div>
-  <div><div class="prog" id="prog">0 / 9</div><div class="bar"><i id="barI"></i></div></div>
+  <div class="pg"><div class="prog" id="prog">0 / 9</div><div class="bar"><i id="barI"></i></div></div>
   <button class="btn" id="hintBtn">흐린 그림 끄기</button>
   <button class="btn" id="againBtn">처음부터</button>
  </aside>
@@ -194,9 +193,9 @@ function progress(){const p=game.placed.size;$('#prog').textContent=`${p} / ${ga
 function startDrag(e){const tp=e.target.closest('.tp');if(!tp||drag||e.button>0)return;
  if(ac&&ac.state==='suspended')ac.resume();
  const cv=tp.querySelector('canvas'),rc=cv.getBoundingClientRect(),fx=(e.clientX-rc.left)/rc.width,fy=(e.clientY-rc.top)/rc.height,w=geo.pw+2*geo.pad,h=geo.ph+2*geo.pad;
- drag={i:+tp.dataset.i,tp,cv,ox:fx*w,oy:fy*h,id:e.pointerId,k:[cv.style.width,cv.style.height],sx:e.clientX,sy:e.clientY,live:e.pointerType==='mouse'};
+ drag={i:+tp.dataset.i,tp,cv,ox:fx*w,oy:fy*h,id:e.pointerId,k:[cv.style.width,cv.style.height],sx:e.clientX,sy:e.clientY,live:e.pointerType==='mouse',touch:e.pointerType!=='mouse'};
  e.preventDefault()}
-function lift(e){const d=drag;d.live=true;d.cv.style.width=geo.pw+2*geo.pad+'px';d.cv.style.height=geo.ph+2*geo.pad+'px';$('#drag').appendChild(d.cv);d.tp.style.display='none';tone(440,.06,.08)}
+function lift(e){const d=drag;d.live=true;if(d.touch)d.oy+=Math.min(70,(geo.ph+2*geo.pad)*.45);d.cv.style.width=geo.pw+2*geo.pad+'px';d.cv.style.height=geo.ph+2*geo.pad+'px';$('#drag').appendChild(d.cv);d.tp.style.display='none';tone(440,.06,.08)}
 function moveDrag(e){const d=drag;if(!d||e.pointerId!==d.id)return;
  if(!d.live){const dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)*1.4){drag=null;return}if(Math.hypot(dx,dy)<6)return}
  if(!d.cv.parentElement||d.cv.parentElement.id!=='drag')lift(e);
