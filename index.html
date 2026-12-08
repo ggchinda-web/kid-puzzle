@@ -37,9 +37,9 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .btn{min-height:44px;border-radius:12px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.12);padding:4px 6px;font-size:16px;color:#4a2e12}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
 .btn.main{background:var(--sky);color:#fff}
-.lv{display:flex;flex-direction:column;gap:5px}
-.lv .btn{font-size:19px}
-.lv .btn.on{background:var(--coral);color:#fff}
+.lvcur{width:100%;font-size:17px;background:var(--coral)!important;color:#fff!important}
+.lvmenu{position:fixed;z-index:26;display:flex;flex-direction:column;gap:6px;background:var(--panel);border-radius:14px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.lvmenu[hidden]{display:none}.lvmenu .btn{min-width:100px;font-size:20px}.lvmenu .btn.on{background:var(--coral);color:#fff}
 #hintBtn[aria-pressed=true]{background:#ffe08a}
 .prog{text-align:center;font-size:15px}
 .bar{height:8px;border-radius:4px;background:rgba(0,0,0,.1);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
@@ -60,7 +60,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 #drag canvas{position:absolute;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 @media (orientation:portrait){
  .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) clamp(90px,14vh,140px);grid-template-areas:"side" "board" "tray"}
- .side{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side>*{flex:1 1 70px}.thumb{flex:0 0 84px}.lv{flex-direction:row;flex:3 1 260px}.lv .btn{flex:1}
+ .side{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side>*{flex:1 1 70px}.thumb{flex:0 0 84px}.lv{flex:1 1 90px}
 }
 </style>
 <div class="app">
@@ -239,8 +239,11 @@ $('#closeSheet').onclick=()=>$('#sheet').classList.remove('show');
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.classList.remove('show')});
 
 // --- controls
-function renderLv(){$('#lv').innerHTML=LEVELS.map(([n],i)=>`<button class="btn${i===st.level?' on':''}" data-l="${i}">${n}</button>`).join('')}
-$('#lv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;st.level=+b.dataset.l;save();renderLv();newGame()});
+function renderLv(){$('#lv').innerHTML=`<button class="btn lvcur" id="lvBtn" aria-expanded="false">${LEVELS[st.level][0]}조각</button><div class="lvmenu" id="lvMenu" hidden>${LEVELS.map(([n],i)=>`<button class="btn${i===st.level?' on':''}" data-l="${i}">${n}조각</button>`).join('')}</div>`}
+const lvShow=on=>{const m=$('#lvMenu'),b=$('#lvBtn');m.hidden=!on;b.setAttribute('aria-expanded',on);if(!on)return;
+ const r=b.getBoundingClientRect(),top=matchMedia('(orientation:portrait)').matches;m.style.left=(top?r.left:r.right+8)+'px';m.style.top=(top?r.bottom+8:Math.max(8,Math.min(r.top,innerHeight-m.offsetHeight-8)))+'px'};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#lv'))lvShow(false)});
+$('#lv').addEventListener('click',e=>{if(e.target.closest('#lvBtn')){lvShow($('#lvMenu').hidden);return}const b=e.target.closest('[data-l]');if(!b)return;st.level=+b.dataset.l;save();renderLv();newGame()});
 const hint=()=>{$('#ghost').classList.toggle('off',!st.hint);$('#hintBtn').setAttribute('aria-pressed',st.hint)};
 $('#hintBtn').onclick=()=>{st.hint=!st.hint;save();hint()};
 $('#againBtn').onclick=newGame;
