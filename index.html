@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffe9a8">
+<title>우리 아이 퍼즐</title>
+<meta name="claude:search" content="A touch-friendly jigsaw puzzle game for young children, made for a tablet held sideways. The finished picture shows small on the left, the puzzle board sits in the middle and the scattered pieces wait in a tray on the right. Players pick 9, 25, 50 or 100 pieces and can turn their own photos into puzzles. Similar to a kids' jigsaw app.">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, big and calm for a 5-year-old
+   IDEA: a wooden puzzle table — picture box on the left, board in the middle, pieces pile on the right
+   PICTURE: the board itself, as large as the screen allows
+   COLOUR and TYPE: sunny yellow table, sky-blue accent, coral for action; Jua rounded Korean lettering
+   LAYOUT: three columns in landscape, stacked rows in portrait */
+:root{color-scheme:light dark;--bg:light-dark(#ffe9a8,#2a2340);--panel:light-dark(#fff8e1,#3a3157);--ink:light-dark(#4a2e12,#fff3d6);--sky:#4cb8ff;--coral:#ff6b5b;--green:#4caf50;--board:light-dark(#fffdf5,#231d36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:18px/1.3 Jua,"Apple SD Gothic Neo",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:clamp(150px,18vw,230px) minmax(0,1fr) clamp(170px,25vw,310px);height:100vh;height:100dvh;gap:12px;padding:12px}
+.side{display:flex;flex-direction:column;gap:12px;background:var(--panel);border-radius:22px;padding:12px;box-shadow:0 4px 0 rgba(0,0,0,.08);overflow:auto}
+.side h1{margin:0;font-size:22px;font-weight:400;text-align:center}
+.thumb{width:100%;aspect-ratio:4/3;border-radius:14px;background:#fff center/cover;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.btn{min-height:48px;border-radius:16px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.12);padding:6px 10px;font-size:18px;color:#4a2e12}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.btn.main{background:var(--sky);color:#fff}
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lv .btn{font-size:22px}.lv .btn small{display:block;font-size:12px;opacity:.7}
+.lv .btn.on{background:var(--coral);color:#fff}
+.prog{text-align:center;font-size:20px}
+.bar{height:14px;border-radius:7px;background:rgba(0,0,0,.1);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+.boardWrap{display:grid;place-items:center;position:relative}
+.board{position:relative;background:var(--board);border-radius:6px;box-shadow:0 0 0 6px #fff,0 8px 24px rgba(0,0,0,.18)}
+.ghost{position:absolute;inset:0;width:100%;height:100%;opacity:.2;border-radius:6px;transition:opacity .8s;pointer-events:none}
+.ghost.off{opacity:0}.ghost.done{opacity:1}
+.lines,.lines.off{opacity:1}.lines.done{opacity:0}
+.layer{position:absolute;inset:0}
+.layer canvas{position:absolute;pointer-events:none}
+.tray{background:var(--panel);border-radius:22px;padding:10px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.tray .grid{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:4px}
+.tp{display:grid;place-items:center;touch-action:pan-y;cursor:grab}
+.tp canvas{display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.tp.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#drag{position:fixed;inset:0;pointer-events:none;z-index:20}
+#drag canvas{position:absolute;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+@media (orientation:portrait){
+ .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) 27vh}
+ .side{flex-direction:row;flex-wrap:wrap;align-items:center}
+ .side h1{display:none}.thumb{width:130px}.side>*{flex:1 1 140px}
+}
+</style>
+<div class="app">
+ <aside class="side">
+  <h1>우리 아이 퍼즐</h1>
+  <div class="thumb" id="thumb" role="img" aria-label="완성 그림"></div>
+  <button class="btn main" id="pickBtn">그림 바꾸기</button>
+  <div class="lv" id="lv"></div>
+  <div><div class="prog" id="prog">0 / 9</div><div class="bar"><i id="barI"></i></div></div>
+  <button class="btn" id="hintBtn">흐린 그림 끄기</button>
+  <button class="btn" id="againBtn">처음부터</button>
+ </aside>
+ <main class="boardWrap" id="boardWrap">
+  <div class="board" id="board"><img class="ghost" id="ghost" alt=""><canvas class="ghost lines" id="lines"></canvas><div class="layer" id="layer"></div></div>
+ </main>
+ <section class="tray" id="tray" aria-label="퍼즐 조각"><div class="grid" id="grid"></div></section>
+</div>
+<div id="drag"></div>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(40,25,10,.45);display:none;place-items:center;z-index:30;touch-action:pan-y}
+.sheet.show{display:grid}
+.sheet .box{background:var(--panel);border-radius:24px;padding:18px;width:min(92vw,760px);max-height:86vh;overflow:auto}
+.sheet h2{margin:0 0 12px;font-weight:400;font-size:26px;display:flex;justify-content:space-between;align-items:center}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pic{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#fff center/cover;border:4px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.12);padding:0}
+.pic.on{border-color:var(--coral)}
+.pic.add{display:grid;place-items:center;background:var(--sky);color:#fff;font-size:20px;text-align:center;cursor:pointer}
+.pic.add input{position:absolute;opacity:0;width:1px;height:1px}
+.del{position:absolute;top:4px;right:4px;min-width:36px;height:36px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:16px;padding:0 10px}
+.del.arm{background:var(--coral)}
+.note{font-size:14px;opacity:.75;margin:12px 0 0}
+.win{position:fixed;inset:0;display:none;place-items:center;z-index:25;pointer-events:none}
+.win.show{display:grid}
+.win .card{pointer-events:auto;background:#fff;color:#4a2e12;border-radius:28px;padding:22px 30px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:pop .5s}
+.win .card b{display:block;font-size:52px;font-weight:400;color:var(--coral)}
+.win .card div{display:flex;gap:12px;justify-content:center;margin-top:14px}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:24}
+</style>
+<div class="sheet" id="sheet"><div class="box">
+ <h2>어떤 그림으로 할까?<button class="btn" id="closeSheet">닫기</button></h2>
+ <div class="pics" id="pics"></div>
+ <p class="note">내 사진은 이 아이패드의 이 브라우저에만 저장돼요. 사진은 가로 4:3 비율로 가운데를 잘라서 써요.</p>
+</div></div>
+<canvas id="fx"></canvas>
+<div class="win" id="win"><div class="card"><b>완성!</b>참 잘했어요
+ <div><button class="btn main" id="winAgain">한 번 더</button><button class="btn" id="winNext">다음 그림</button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const flower=(x,y,c)=>[0,60,120,180,240,300].map(a=>`<circle cx="${x+Math.cos(a*Math.PI/180)*22}" cy="${y+Math.sin(a*Math.PI/180)*22}" r="18" fill="${c}"/>`).join('')+`<circle cx="${x}" cy="${y}" r="14" fill="#ffd23f"/><rect x="${x-3}" y="${y+18}" width="6" height="${560-y}" fill="#3f9b3a"/>`;
+const SCENES=[
+`<rect width="800" height="600" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc0ff"/><stop offset="1" stop-color="#d9f2ff"/></linearGradient></defs>
+<g stroke="#ffb703" stroke-width="12" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${660+Math.cos(a*Math.PI/180)*80}" y1="${120+Math.sin(a*Math.PI/180)*80}" x2="${660+Math.cos(a*Math.PI/180)*110}" y2="${120+Math.sin(a*Math.PI/180)*110}"/>`).join('')}</g>
+<circle cx="660" cy="120" r="62" fill="#ffd23f"/><circle cx="640" cy="110" r="7" fill="#7a4b12"/><circle cx="680" cy="110" r="7" fill="#7a4b12"/><path d="M635 140 Q660 160 685 140" stroke="#7a4b12" stroke-width="6" fill="none"/>
+<g fill="#fff"><ellipse cx="170" cy="110" rx="80" ry="34"/><ellipse cx="220" cy="90" rx="50" ry="34"/><ellipse cx="420" cy="160" rx="60" ry="24"/></g>
+<path d="M0 430 Q200 330 420 420 T800 400 V600 H0Z" fill="#8ee05f"/><path d="M0 500 Q250 430 520 500 T800 490 V600H0Z" fill="#4caf50"/>
+<rect x="250" y="300" width="220" height="180" fill="#ff6b6b"/><polygon points="225,312 360,195 495,312" fill="#8d5a3b"/><rect x="335" y="385" width="52" height="95" rx="6" fill="#ffd23f"/><circle cx="377" cy="435" r="5" fill="#8d5a3b"/>
+<rect x="272" y="332" width="50" height="45" fill="#bde0fe" stroke="#fff" stroke-width="6"/><rect x="400" y="332" width="50" height="45" fill="#bde0fe" stroke="#fff" stroke-width="6"/>
+<rect x="595" y="360" width="28" height="120" fill="#8d5a3b"/><circle cx="609" cy="330" r="68" fill="#2e9e4f"/><circle cx="590" cy="310" r="9" fill="#ff4d4d"/><circle cx="635" cy="345" r="9" fill="#ff4d4d"/><circle cx="600" cy="360" r="9" fill="#ff4d4d"/>
+${[[80,540,'#ff7eb6'],[150,560,'#fff'],[700,550,'#ff7eb6'],[520,565,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="10" fill="${c}"/><circle cx="${x}" cy="${y}" r="4" fill="#ffd23f"/>`).join('')}`,
+`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb4f0"/><stop offset="1" stop-color="#0b4a8f"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/>
+<path d="M0 520 Q200 480 400 520 T800 510 V600H0Z" fill="#f2d48b"/>
+<g stroke="#2fbf71" stroke-width="16" fill="none" stroke-linecap="round"><path d="M90 560 Q60 470 100 400 T90 270"/><path d="M140 560 Q170 480 130 420"/><path d="M720 560 Q690 460 730 380 T710 280"/></g>
+<polygon points="250,280 165,195 175,365" fill="#ff8c42"/><ellipse cx="400" cy="280" rx="160" ry="100" fill="#ff8c42"/>
+<path d="M340 185 Q330 280 340 375" stroke="#fff" stroke-width="22" fill="none"/><path d="M440 190 Q430 280 440 370" stroke="#fff" stroke-width="18" fill="none"/>
+<circle cx="490" cy="250" r="24" fill="#fff"/><circle cx="496" cy="252" r="11" fill="#222"/><path d="M520 305 Q540 315 552 300" stroke="#a44a14" stroke-width="6" fill="none"/>
+<polygon points="580,140 530,110 530,170" fill="#ffd23f"/><ellipse cx="620" cy="140" rx="50" ry="30" fill="#ffd23f"/><circle cx="645" cy="133" r="6" fill="#222"/>
+<g fill="none" stroke="#e8f6ff" stroke-width="4"><circle cx="580" cy="250" r="12"/><circle cx="600" cy="205" r="8"/><circle cx="250" cy="120" r="14"/><circle cx="270" cy="80" r="9"/></g>
+<polygon points="620,475 632,505 663,506 639,525 648,556 620,538 592,556 601,525 577,506 608,505" fill="#ff5d8f"/><ellipse cx="420" cy="545" rx="40" ry="18" fill="#c7a0ff"/>`,
+`<rect width="800" height="600" fill="#17194a"/>${Array.from({length:40},(_,i)=>`<circle cx="${(i*197)%800}" cy="${(i*131)%600}" r="${2+i%3}" fill="#fff8c2"/>`).join('')}
+<circle cx="160" cy="150" r="80" fill="#ff9f68"/><ellipse cx="160" cy="150" rx="130" ry="26" fill="none" stroke="#ffd6a5" stroke-width="10" transform="rotate(-18 160 150)"/>
+<circle cx="680" cy="500" r="120" fill="#3a86ff"/><path d="M600 440 Q640 420 660 460 T720 450 Q700 520 640 510Z" fill="#4caf50"/>
+<circle cx="680" cy="110" r="40" fill="#f0f0f5"/><circle cx="668" cy="100" r="8" fill="#c9c9d6"/>
+<g transform="translate(400 300) rotate(30)"><path d="M-30 110 Q0 220 30 110Z" fill="#ffb703"/><path d="M-16 110 Q0 170 16 110Z" fill="#ff4d4d"/>
+<path d="M-45 40 L-100 135 L-45 112Z" fill="#ef476f"/><path d="M45 40 L100 135 L45 112Z" fill="#ef476f"/>
+<path d="M0 -175 C65 -110 62 40 45 112 H-45 C-62 40 -65 -110 0 -175Z" fill="#f4f4f8"/><path d="M0 -175 C30 -150 45 -120 50 -95 H-50 C-45 -120 -30 -150 0 -175Z" fill="#ef476f"/>
+<circle cx="0" cy="-30" r="30" fill="#4cc9f0" stroke="#2b2d6e" stroke-width="9"/></g>`,
+`<rect width="800" height="600" fill="#c2ecff"/><circle cx="120" cy="90" r="50" fill="#fff3a0"/><rect y="360" width="800" height="240" fill="#8bd65a"/>
+${flower(130,400,'#ff7eb6')}${flower(300,440,'#ffffff')}${flower(470,390,'#b388ff')}${flower(640,430,'#ff8c42')}${flower(720,350,'#ff7eb6')}
+<g transform="translate(400 520)"><circle cx="-62" cy="0" r="26" fill="#222"/><circle r="60" fill="#e63946"/><line x1="0" y1="-60" x2="0" y2="60" stroke="#222" stroke-width="6"/>
+<circle cx="-28" cy="-25" r="11" fill="#222"/><circle cx="26" cy="-28" r="11" fill="#222"/><circle cx="-30" cy="22" r="11" fill="#222"/><circle cx="30" cy="25" r="11" fill="#222"/><circle cx="-70" cy="-8" r="6" fill="#fff"/></g>
+<g transform="translate(520 170) rotate(-12)"><ellipse cx="-38" cy="-22" rx="40" ry="30" fill="#b388ff"/><ellipse cx="38" cy="-22" rx="40" ry="30" fill="#b388ff"/><ellipse cx="-28" cy="24" rx="26" ry="20" fill="#ffd23f"/><ellipse cx="28" cy="24" rx="26" ry="20" fill="#ffd23f"/><rect x="-6" y="-40" width="12" height="80" rx="6" fill="#4a2e12"/></g>`
+].map((b,i)=>({id:'b'+i,url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="1200" height="900">${b}</svg>`)}));
+const LEVELS=[[9,3,3],[25,5,5],[50,10,5],[100,10,10]];
+const SW=1200,SH=900;
+let st={level:0,pic:'b0',hint:true};try{Object.assign(st,JSON.parse(localStorage.getItem('kidpuzzle')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('kidpuzzle',JSON.stringify(st))}catch(e){}};
+let customs=[],src=null,game=null,geo=null,drag=null;
+
+// --- my photos in IndexedDB (falls back to this session only)
+const idb=()=>new Promise((ok,no)=>{try{const r=indexedDB.open('kidpuzzle',1);r.onupgradeneeded=()=>r.result.createObjectStore('pics',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+const tx=(mode,fn)=>idb().then(d=>new Promise((ok,no)=>{const t=d.transaction('pics',mode),q=fn(t.objectStore('pics'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)}));
+const pics=()=>[...SCENES,...customs];
+const loadImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+function cover(img){const c=document.createElement('canvas');c.width=SW;c.height=SH;const x=c.getContext('2d'),iw=img.naturalWidth||SW,ih=img.naturalHeight||SH,k=Math.max(SW/iw,SH/ih);x.fillStyle='#fff';x.fillRect(0,0,SW,SH);x.drawImage(img,(SW-iw*k)/2,(SH-ih*k)/2,iw*k,ih*k);return c}
+
+// --- sound
+let ac=null;
+function tone(f,d=.15,v=.18,type='sine',at=0){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sSnap=()=>{tone(660,.12);tone(990,.18,.15,'sine',.08)},sNo=()=>tone(220,.18,.12,'triangle'),sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.35,.18,'triangle',i*.13));
+
+// --- jigsaw shape: edge with tab sign s (1 out, -1 in, 0 flat)
+function edge(c,x0,y0,x1,y1,s){if(!s){c.lineTo(x1,y1);return}const dx=x1-x0,dy=y1-y0,nx=dy*s,ny=-dx*s,p=(a,b)=>[x0+dx*a+nx*b,y0+dy*a+ny*b];
+ c.lineTo(...p(.35,0));c.bezierCurveTo(...p(.42,0),...p(.28,.24),...p(.5,.24));c.bezierCurveTo(...p(.72,.24),...p(.58,0),...p(.65,0));c.lineTo(x1,y1)}
+function newGame(){const [n,C,R]=LEVELS[st.level],rnd=()=>Math.random()<.5?1:-1;
+ game={n,C,R,H:Array.from({length:R},()=>Array.from({length:C},rnd)),V:Array.from({length:R},()=>Array.from({length:C},rnd)),order:[...Array(n).keys()].sort(()=>Math.random()-.5),placed:new Set()};
+ $('#win').classList.remove('show');build()}
+// piece outline in piece-local coords (0,0 = piece's top-left corner)
+function path(x,i){const {C,R,H,V}=game,{pw,ph}=geo,r=Math.floor(i/C),c=i%C;x.beginPath();x.moveTo(0,0);
+ edge(x,0,0,pw,0,r?-V[r-1][c]:0);edge(x,pw,0,pw,ph,c<C-1?H[r][c]:0);edge(x,pw,ph,0,ph,r<R-1?V[r][c]:0);edge(x,0,ph,0,0,c?-H[r][c-1]:0);x.closePath()}
+function drawLines(){const cv=$('#lines'),{W,Hh,pw,ph}=geo,dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=Hh*dpr;
+ const x=cv.getContext('2d');x.scale(dpr,dpr);x.lineJoin='round';
+ for(let i=0;i<game.n;i++){x.save();x.translate(i%game.C*pw,Math.floor(i/game.C)*ph);path(x,i);x.lineWidth=game.n>50?2:3.5;x.strokeStyle='rgba(255,255,255,.9)';x.stroke();x.lineWidth=game.n>50?1:1.5;x.strokeStyle='rgba(74,46,18,.55)';x.setLineDash([6,4]);x.stroke();x.restore()}}
+function drawPiece(i){const {C,R,H,V}=game,{pw,ph,pad,W,Hh}=geo,r=Math.floor(i/C),c=i%C,dpr=Math.min(2,window.devicePixelRatio||1),cv=document.createElement('canvas'),w=pw+2*pad,h=ph+2*pad;
+ cv.width=Math.ceil(w*dpr);cv.height=Math.ceil(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';cv.dataset.i=i;
+ const x=cv.getContext('2d');x.scale(dpr,dpr);x.translate(pad,pad);path(x,i);
+ x.save();x.clip();x.drawImage(src,-c*pw,-r*ph,W,Hh);x.restore();x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.8)';x.stroke();x.lineWidth=.8;x.strokeStyle='rgba(0,0,0,.35)';x.stroke();return cv}
+function placeOnBoard(cv,i){const {pw,ph,pad}=geo;cv.style.left=(i%game.C*pw-pad)+'px';cv.style.top=(Math.floor(i/game.C)*ph-pad)+'px';$('#layer').appendChild(cv)}
+function build(){if(!src||!game)return;cancelDrag();const wrap=$('#boardWrap'),W=Math.floor(Math.min(wrap.clientWidth-20,(wrap.clientHeight-20)*4/3)),Hh=W*3/4,pw=W/game.C,ph=Hh/game.R;
+ geo={W,Hh,pw,ph,pad:.26*Math.max(pw,ph)};const b=$('#board');b.style.width=W+'px';b.style.height=Hh+'px';$('#layer').innerHTML='';drawLines();
+ const tray=$('#tray'),cols=game.n<=9?1:game.n<=25?2:3,cell=(tray.clientWidth-24)/cols-4,k=Math.min(1,cell/(pw+2*geo.pad));
+ $('#grid').innerHTML='';
+ for(const i of game.order){const cv=drawPiece(i);if(game.placed.has(i)){placeOnBoard(cv,i);continue}
+  const d=document.createElement('div');d.className='tp';d.dataset.i=i;d.style.width=cell+'px';cv.style.width=(pw+2*geo.pad)*k+'px';cv.style.height=(ph+2*geo.pad)*k+'px';d.appendChild(cv);$('#grid').appendChild(d)}
+ progress()}
+function progress(){const p=game.placed.size;$('#prog').textContent=`${p} / ${game.n}`;$('#barI').style.width=p/game.n*100+'%';$('#ghost').classList.toggle('done',p===game.n);$('#lines').classList.toggle('done',p===game.n)}
+
+// --- drag & drop
+function startDrag(e){const tp=e.target.closest('.tp');if(!tp||drag||e.button>0)return;
+ if(ac&&ac.state==='suspended')ac.resume();
+ const cv=tp.querySelector('canvas'),rc=cv.getBoundingClientRect(),fx=(e.clientX-rc.left)/rc.width,fy=(e.clientY-rc.top)/rc.height,w=geo.pw+2*geo.pad,h=geo.ph+2*geo.pad;
+ drag={i:+tp.dataset.i,tp,cv,ox:fx*w,oy:fy*h,id:e.pointerId,k:[cv.style.width,cv.style.height],sx:e.clientX,sy:e.clientY,live:e.pointerType==='mouse'};
+ e.preventDefault()}
+function lift(e){const d=drag;d.live=true;d.cv.style.width=geo.pw+2*geo.pad+'px';d.cv.style.height=geo.ph+2*geo.pad+'px';$('#drag').appendChild(d.cv);d.tp.style.display='none';tone(440,.06,.08)}
+function moveDrag(e){const d=drag;if(!d||e.pointerId!==d.id)return;
+ if(!d.live){const dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)*1.4){drag=null;return}if(Math.hypot(dx,dy)<6)return}
+ if(!d.cv.parentElement||d.cv.parentElement.id!=='drag')lift(e);
+ d.cv.style.left=e.clientX-d.ox+'px';d.cv.style.top=e.clientY-d.oy+'px';e.preventDefault()}
+function endDrag(e){const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;if(d.cv.parentElement?.id!=='drag')return;
+ const br=$('#board').getBoundingClientRect(),{pw,ph,pad}=geo,c=d.i%game.C,r=Math.floor(d.i/game.C),tx=br.left+c*pw-pad,ty=br.top+r*ph-pad,
+ x=parseFloat(d.cv.style.left),y=parseFloat(d.cv.style.top),tol=Math.max(26,Math.min(pw,ph)*(game.n<=9?.6:.45));
+ if(Math.hypot(x-tx,y-ty)<tol){game.placed.add(d.i);d.tp.remove();placeOnBoard(d.cv,d.i);sSnap();progress();if(game.placed.size===game.n)setTimeout(win,350)}
+ else{d.cv.style.left=d.cv.style.top='';[d.cv.style.width,d.cv.style.height]=d.k;d.tp.appendChild(d.cv);d.tp.style.display='';d.tp.classList.remove('shake');void d.tp.offsetWidth;d.tp.classList.add('shake');d.tp.scrollIntoView({block:'nearest',behavior:'smooth'});sNo()}}
+function cancelDrag(){if(drag){const d=drag;drag=null;d.cv.style.left=d.cv.style.top='';[d.cv.style.width,d.cv.style.height]=d.k;d.tp.appendChild(d.cv);d.tp.style.display=''}}
+$('#grid').addEventListener('pointerdown',startDrag);
+window.addEventListener('pointermove',moveDrag,{passive:false});window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id&&drag.live)endDrag(e);else drag=null});
+// keep iOS from scrolling the tray while a piece is lifted
+$('#tray').addEventListener('touchmove',e=>{if(drag&&drag.live)e.preventDefault()},{passive:false});
+
+// --- celebration
+function win(){sWin();$('#win').classList.add('show');const cv=$('#fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+ const cols=['#ff6b5b','#ffd23f','#4cb8ff','#4caf50','#b388ff','#ff7eb6'],P=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6.3,s:6+Math.random()*8,c:cols[Math.floor(Math.random()*6)]}));
+ const t0=performance.now();(function f(t){x.clearRect(0,0,cv.width,cv.height);if(t-t0>4500)return;for(const p of P){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}requestAnimationFrame(f)})(t0)}
+
+// --- picture picker
+async function usePic(id){const p=pics().find(q=>q.id===id)||SCENES[0];st.pic=p.id;save();
+ try{src=cover(await loadImg(p.url))}catch(e){src=cover(await loadImg(SCENES[0].url))}
+ const u=src.toDataURL('image/jpeg',.8);$('#thumb').style.backgroundImage=`url("${u}")`;$('#ghost').src=u;newGame()}
+function renderPics(){const box=$('#pics');box.innerHTML='<label class="pic add">내 사진<br>넣기<input type="file" accept="image/*" id="file"></label>';
+ for(const p of pics()){const b=document.createElement('button');b.className='pic'+(p.id===st.pic?' on':'');b.style.backgroundImage=`url("${p.url}")`;b.dataset.id=p.id;b.setAttribute('aria-label','그림 고르기');
+  if(p.id[0]==='u'){const x=document.createElement('span');x.className='del';x.textContent='✕';x.setAttribute('role','button');x.setAttribute('aria-label','사진 지우기');b.appendChild(x)}box.appendChild(b)}
+ $('#file').onchange=addPhoto}
+async function addPhoto(e){const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);
+ try{const c=cover(await loadImg(u)),p={id:'u'+Date.now(),url:c.toDataURL('image/jpeg',.85)};customs.unshift(p);tx('readwrite',s=>s.put(p)).catch(()=>{});$('#sheet').classList.remove('show');await usePic(p.id)}
+ catch(err){$('.note').textContent='이 사진은 열 수 없어요. 다른 사진(JPG, PNG)을 골라 주세요.'}finally{URL.revokeObjectURL(u)}}
+$('#pics').addEventListener('click',async e=>{const del=e.target.closest('.del'),b=e.target.closest('.pic');if(!b||b.classList.contains('add'))return;
+ if(del){e.stopPropagation();if(!del.classList.contains('arm')){del.classList.add('arm');del.textContent='지울까요?';setTimeout(()=>{del.classList.remove('arm');del.textContent='✕'},2500);return}
+  const id=b.dataset.id;customs=customs.filter(p=>p.id!==id);tx('readwrite',s=>s.delete(id)).catch(()=>{});if(st.pic===id)await usePic('b0');renderPics();return}
+ $('#sheet').classList.remove('show');usePic(b.dataset.id)});
+$('#pickBtn').onclick=()=>{renderPics();$('#sheet').classList.add('show')};
+$('#closeSheet').onclick=()=>$('#sheet').classList.remove('show');
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.classList.remove('show')});
+
+// --- controls
+function renderLv(){$('#lv').innerHTML=LEVELS.map(([n],i)=>`<button class="btn${i===st.level?' on':''}" data-l="${i}">${n}<small>${['쉬워요','보통','어려워요','최고 도전'][i]}</small></button>`).join('')}
+$('#lv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;st.level=+b.dataset.l;save();renderLv();newGame()});
+const hint=()=>{$('#ghost').classList.toggle('off',!st.hint);$('#hintBtn').textContent=st.hint?'흐린 그림 끄기':'흐린 그림 켜기'};
+$('#hintBtn').onclick=()=>{st.hint=!st.hint;save();hint()};
+$('#againBtn').onclick=newGame;$('#winAgain').onclick=newGame;
+$('#winNext').onclick=()=>{const a=pics(),i=a.findIndex(p=>p.id===st.pic);usePic(a[(i+1)%a.length].id)};
+let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(build,150)}).observe($('#boardWrap'));
+
+// --- self-check
+console.assert(LEVELS.every(([n,c,r])=>n===c*r),'level grid sizes');
+renderLv();hint();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+tx('readonly',s=>s.getAll()).then(a=>{customs=(a||[]).sort((x,y)=>y.id.localeCompare(x.id))}).catch(()=>{}).finally(()=>usePic(st.pic));
+}
+</script>
+</body>
+</html>
