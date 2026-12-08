@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -29,7 +30,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 </head>
 <body>
 <style>
-.app{display:grid;grid-template-columns:minmax(0,1fr) clamp(160px,22vw,270px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "board tray";height:100vh;height:100dvh;gap:10px;padding:10px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) clamp(160px,22vw,270px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "board tray";height:100vh;height:100dvh;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 .side{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--panel);border-radius:18px;padding:8px 10px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
 .side h1{display:none}
 .thumb{width:96px;flex:none;aspect-ratio:4/3;border-radius:10px;background:#fff center/cover;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
@@ -70,6 +71,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
   <div class="pg"><div class="prog" id="prog">0 / 9</div><div class="bar"><i id="barI"></i></div></div>
   <button class="btn" id="hintBtn">흐린 그림 끄기</button>
   <button class="btn" id="againBtn">처음부터</button>
+  <button class="btn main" id="fsBtn" hidden>전체 화면</button>
  </aside>
  <main class="boardWrap" id="boardWrap">
   <div class="board" id="board"><img class="ghost" id="ghost" alt=""><canvas class="ghost lines" id="lines"></canvas><div class="layer" id="layer"></div></div>
@@ -240,7 +242,13 @@ function renderLv(){$('#lv').innerHTML=LEVELS.map(([n],i)=>`<button class="btn${
 $('#lv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;st.level=+b.dataset.l;save();renderLv();newGame()});
 const hint=()=>{$('#ghost').classList.toggle('off',!st.hint);$('#hintBtn').textContent=st.hint?'흐린 그림 끄기':'흐린 그림 켜기'};
 $('#hintBtn').onclick=()=>{st.hint=!st.hint;save();hint()};
-$('#againBtn').onclick=newGame;$('#winAgain').onclick=newGame;
+$('#againBtn').onclick=newGame;
+// full screen: iPad Safari and Android Chrome support it; iPhone and the installed app don't need it
+const de=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement,
+ standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if((de.requestFullscreen||de.webkitRequestFullscreen)&&!standalone){const b=$('#fsBtn');b.hidden=false;
+ b.onclick=()=>{try{const p=fsOn()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+ const upd=()=>b.textContent=fsOn()?'작게 보기':'전체 화면';document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}$('#winAgain').onclick=newGame;
 $('#winNext').onclick=()=>{const a=pics(),i=a.findIndex(p=>p.id===st.pic);usePic(a[(i+1)%a.length].id)};
 let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(build,150)}).observe($('#boardWrap'));
 
