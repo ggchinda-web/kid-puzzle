@@ -30,8 +30,8 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 </head>
 <body>
 <style>
-.app{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(84px,15vh,130px);grid-template-areas:"side board" "side tray";height:100vh;height:100dvh;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-.side{grid-area:side;width:84px;display:flex;flex-direction:column;align-items:stretch;gap:6px;background:var(--panel);border-radius:16px;padding:6px;box-shadow:0 3px 0 rgba(0,0,0,.08);overflow-y:auto;touch-action:pan-y}
+.app{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(76px,13vh,116px);grid-template-areas:"side board" "side tray";height:100vh;height:100dvh;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.side{grid-area:side;width:74px;display:flex;flex-direction:column;align-items:stretch;gap:6px;background:var(--panel);border-radius:16px;padding:6px;box-shadow:0 3px 0 rgba(0,0,0,.08);overflow-y:auto;touch-action:pan-y}
 .side h1{display:none}
 .thumb{width:100%;flex:none;aspect-ratio:3/2;border-radius:8px;background:#fff center/cover;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.15)}
 .btn{min-height:44px;border-radius:12px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.12);padding:4px 6px;font-size:16px;color:#4a2e12}
@@ -44,7 +44,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .prog{text-align:center;font-size:15px}
 .bar{height:8px;border-radius:4px;background:rgba(0,0,0,.1);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
 .boardWrap{grid-area:board;display:grid;place-items:center;position:relative}
-.board{position:relative;background:var(--board);border-radius:6px;box-shadow:0 0 0 6px #fff,0 8px 24px rgba(0,0,0,.18)}
+.board{position:relative;background:var(--board);border-radius:6px;box-shadow:0 0 0 4px #fff,0 6px 18px rgba(0,0,0,.18)}
 .ghost{position:absolute;inset:0;width:100%;height:100%;opacity:.2;border-radius:6px;transition:opacity .8s;pointer-events:none}
 .ghost.off{opacity:0}.ghost.done{opacity:1}
 .lines,.lines.off{opacity:1}.lines.done{opacity:0}
@@ -58,6 +58,11 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #drag{position:fixed;inset:0;pointer-events:none;z-index:20}
 #drag canvas{position:absolute;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+/* wide screens (phones sideways, Safari with bars) keep the pieces on the right so the board stays tall */
+@media (orientation:landscape) and (min-aspect-ratio:8/5){
+ .app{grid-template-columns:auto minmax(0,1fr) clamp(90px,15vw,150px);grid-template-rows:minmax(0,1fr);grid-template-areas:"side board tray"}
+}
+.tray.v{overflow-y:auto;overflow-x:hidden;touch-action:pan-y}.tray.v .grid{flex-direction:column;width:100%;height:max-content}.tray.v .tp{touch-action:pan-y}
 @media (orientation:portrait){
  .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) clamp(90px,14vh,140px);grid-template-areas:"side" "board" "tray"}
  .side{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side>*{flex:1 1 70px}.thumb{flex:0 0 84px}.lv{flex:1 1 90px}
@@ -105,7 +110,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 <div class="sheet" id="sheet"><div class="box">
  <h2>어떤 그림으로 할까?<button class="btn" id="closeSheet">닫기</button></h2>
  <div class="pics" id="pics"></div>
- <p class="note">내 사진은 이 아이패드의 이 브라우저에만 저장돼요. 사진은 가로 3:2 비율로 가운데를 잘라서 써요.</p>
+ <p class="note">내 사진은 이 아이패드의 이 브라우저에만 저장돼요. 사진은 화면 모양에 맞춰 가운데를 잘라서 써요.</p>
 </div></div>
 <canvas id="fx"></canvas>
 <div class="win" id="win"><div class="card"><b>완성!</b>참 잘했어요
@@ -149,7 +154,7 @@ ${flower(130,400,'#ff7eb6')}${flower(300,440,'#ffffff')}${flower(470,390,'#b388f
 <g transform="translate(520 170) rotate(-12)"><ellipse cx="-38" cy="-22" rx="40" ry="30" fill="#b388ff"/><ellipse cx="38" cy="-22" rx="40" ry="30" fill="#b388ff"/><ellipse cx="-28" cy="24" rx="26" ry="20" fill="#ffd23f"/><ellipse cx="28" cy="24" rx="26" ry="20" fill="#ffd23f"/><rect x="-6" y="-40" width="12" height="80" rx="6" fill="#4a2e12"/></g>`
 ].map((b,i)=>({id:'b'+i,url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="1200" height="900">${b}</svg>`)}));
 const LEVELS=[[9,3,3],[18,6,3],[27,9,3],[36,6,6],[45,9,5]];
-const SW=1200,SH=800,AR=SW/SH;
+let img0=null,AR=0; // board shape follows the free screen area
 let st={level:0,pic:'b0',hint:true};try{Object.assign(st,JSON.parse(localStorage.getItem('kidpuzzle')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('kidpuzzle',JSON.stringify(st))}catch(e){}};
 let customs=[],src=null,game=null,geo=null,drag=null;
@@ -159,7 +164,8 @@ const idb=()=>new Promise((ok,no)=>{try{const r=indexedDB.open('kidpuzzle',1);r.
 const tx=(mode,fn)=>idb().then(d=>new Promise((ok,no)=>{const t=d.transaction('pics',mode),q=fn(t.objectStore('pics'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)}));
 const pics=()=>[...SCENES,...customs];
 const loadImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
-function cover(img){const c=document.createElement('canvas');c.width=SW;c.height=SH;const x=c.getContext('2d'),iw=img.naturalWidth||SW,ih=img.naturalHeight||SH,k=Math.max(SW/iw,SH/ih);x.fillStyle='#fff';x.fillRect(0,0,SW,SH);x.drawImage(img,(SW-iw*k)/2,(SH-ih*k)/2,iw*k,ih*k);return c}
+function cover(img,W,H,fit){const iw=img.naturalWidth||W,ih=img.naturalHeight||H;if(fit){const f=Math.min(1,W/Math.max(iw,ih));W=Math.round(iw*f);H=Math.round(ih*f)}
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=Math.max(W/iw,H/ih);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,(W-iw*k)/2,(H-ih*k)/2,iw*k,ih*k);return c}
 
 // --- sound
 let ac=null;
@@ -183,12 +189,15 @@ function drawPiece(i){const {C,R,H,V}=game,{pw,ph,pad,W,Hh}=geo,r=Math.floor(i/C
  const x=cv.getContext('2d');x.scale(dpr,dpr);x.translate(pad,pad);path(x,i);
  x.save();x.clip();x.drawImage(src,-c*pw,-r*ph,W,Hh);x.restore();x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.8)';x.stroke();x.lineWidth=.8;x.strokeStyle='rgba(0,0,0,.35)';x.stroke();return cv}
 function placeOnBoard(cv,i){const {pw,ph,pad}=geo;cv.style.left=(i%game.C*pw-pad)+'px';cv.style.top=(Math.floor(i/game.C)*ph-pad)+'px';$('#layer').appendChild(cv)}
-function build(){if(!src||!game)return;cancelDrag();const wrap=$('#boardWrap'),W=Math.floor(Math.min(wrap.clientWidth-16,(wrap.clientHeight-16)*AR)),Hh=W/AR,pw=W/game.C,ph=Hh/game.R;
+function build(){if(!img0||!game)return;cancelDrag();const wrap=$('#boardWrap'),aw=wrap.clientWidth-14,ah=wrap.clientHeight-14,ar=Math.min(1.8,Math.max(1.2,aw/ah));
+ if(!src||Math.abs(ar-AR)>.02){AR=ar;src=cover(img0,1200,Math.round(1200/ar));const u=src.toDataURL('image/jpeg',.8);$('#thumb').style.backgroundImage=`url("${u}")`;$('#ghost').src=u}
+ const W=Math.floor(Math.min(aw,ah*AR)),Hh=W/AR,pw=W/game.C,ph=Hh/game.R;
  geo={W,Hh,pw,ph,pad:.26*Math.max(pw,ph)};const b=$('#board');b.style.width=W+'px';b.style.height=Hh+'px';$('#layer').innerHTML='';drawLines();
- const k=Math.min(1,($('#tray').clientHeight-14)/(ph+2*geo.pad)),cell=(pw+2*geo.pad)*k;
+ const tr=$('#tray'),vert=tr.clientHeight>tr.clientWidth;tr.classList.toggle('v',vert);
+ const k=Math.min(1,vert?(tr.clientWidth-24)/(pw+2*geo.pad):(tr.clientHeight-14)/(ph+2*geo.pad)),cell=(pw+2*geo.pad)*k;
  $('#grid').innerHTML='';
  for(const i of game.order){const cv=drawPiece(i);if(game.placed.has(i)){placeOnBoard(cv,i);continue}
-  const d=document.createElement('div');d.className='tp';d.dataset.i=i;d.style.width=cell+'px';d.style.margin=`0 ${-geo.pad*k*.45}px`;cv.style.width=(pw+2*geo.pad)*k+'px';cv.style.height=(ph+2*geo.pad)*k+'px';d.appendChild(cv);$('#grid').appendChild(d)}
+  const d=document.createElement('div');d.className='tp';d.dataset.i=i;d.style.width=cell+'px';d.style.margin=vert?`${-geo.pad*k*.45}px 0`:`0 ${-geo.pad*k*.45}px`;cv.style.width=(pw+2*geo.pad)*k+'px';cv.style.height=(ph+2*geo.pad)*k+'px';d.appendChild(cv);$('#grid').appendChild(d)}
  progress()}
 function progress(){const p=game.placed.size;$('#prog').textContent=`${p} / ${game.n}`;$('#barI').style.width=p/game.n*100+'%';$('#ghost').classList.toggle('done',p===game.n);$('#lines').classList.toggle('done',p===game.n)}
 
@@ -200,7 +209,7 @@ function startDrag(e){const tp=e.target.closest('.tp');if(!tp||drag||e.button>0)
  e.preventDefault()}
 function lift(e){const d=drag;d.live=true;if(d.touch)d.oy+=Math.min(70,(geo.ph+2*geo.pad)*.45);d.cv.style.width=geo.pw+2*geo.pad+'px';d.cv.style.height=geo.ph+2*geo.pad+'px';$('#drag').appendChild(d.cv);d.tp.style.display='none';tone(440,.06,.08)}
 function moveDrag(e){const d=drag;if(!d||e.pointerId!==d.id)return;
- if(!d.live){const dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.4){drag=null;return}if(Math.hypot(dx,dy)<6)return}
+ if(!d.live){const dx=e.clientX-d.sx,dy=e.clientY-d.sy;const [a,o]=$('#tray').classList.contains('v')?[dy,dx]:[dx,dy];if(Math.abs(a)>14&&Math.abs(a)>Math.abs(o)*1.4){drag=null;return}if(Math.hypot(dx,dy)<6)return}
  if(!d.cv.parentElement||d.cv.parentElement.id!=='drag')lift(e);
  d.cv.style.left=e.clientX-d.ox+'px';d.cv.style.top=e.clientY-d.oy+'px';e.preventDefault()}
 function endDrag(e){const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;if(d.cv.parentElement?.id!=='drag')return;
@@ -221,14 +230,14 @@ function win(){sWin();$('#win').classList.add('show');const cv=$('#fx'),x=cv.get
 
 // --- picture picker
 async function usePic(id){const p=pics().find(q=>q.id===id)||SCENES[0];st.pic=p.id;save();
- try{src=cover(await loadImg(p.url))}catch(e){src=cover(await loadImg(SCENES[0].url))}
- const u=src.toDataURL('image/jpeg',.8);$('#thumb').style.backgroundImage=`url("${u}")`;$('#ghost').src=u;newGame()}
+ try{img0=await loadImg(p.url)}catch(e){img0=await loadImg(SCENES[0].url)}
+ src=null;newGame()}
 function renderPics(){const box=$('#pics');box.innerHTML='<label class="pic add">내 사진<br>넣기<input type="file" accept="image/*" id="file"></label>';
  for(const p of pics()){const b=document.createElement('button');b.className='pic'+(p.id===st.pic?' on':'');b.style.backgroundImage=`url("${p.url}")`;b.dataset.id=p.id;b.setAttribute('aria-label','그림 고르기');
   if(p.id[0]==='u'){const x=document.createElement('span');x.className='del';x.textContent='✕';x.setAttribute('role','button');x.setAttribute('aria-label','사진 지우기');b.appendChild(x)}box.appendChild(b)}
  $('#file').onchange=addPhoto}
 async function addPhoto(e){const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);
- try{const c=cover(await loadImg(u)),p={id:'u'+Date.now(),url:c.toDataURL('image/jpeg',.85)};customs.unshift(p);tx('readwrite',s=>s.put(p)).catch(()=>{});$('#sheet').classList.remove('show');await usePic(p.id)}
+ try{const c=cover(await loadImg(u),1600,1600,true),p={id:'u'+Date.now(),url:c.toDataURL('image/jpeg',.85)};customs.unshift(p);tx('readwrite',s=>s.put(p)).catch(()=>{});$('#sheet').classList.remove('show');await usePic(p.id)}
  catch(err){$('.note').textContent='이 사진은 열 수 없어요. 다른 사진(JPG, PNG)을 골라 주세요.'}finally{URL.revokeObjectURL(u)}}
 $('#pics').addEventListener('click',async e=>{const del=e.target.closest('.del'),b=e.target.closest('.pic');if(!b||b.classList.contains('add'))return;
  if(del){e.stopPropagation();if(!del.classList.contains('arm')){del.classList.add('arm');del.textContent='지울까요?';setTimeout(()=>{del.classList.remove('arm');del.textContent='✕'},2500);return}
